@@ -17,6 +17,7 @@ Tutte le modifiche, funzionalità e correzioni apportate al modulo **Showly** se
 ### 🎨 Studio Grafico AI per Atelier & Bottega
 - **Locandina completa da una tua frase**: descrivi con parole tue l'evento o la creazione (nuova collezione, apertura straordinaria, pezzi unici d'autore) e l'intelligenza artificiale prepara titoli, sigillo, stile editoriale, colori, foto di sfondo su misura e didascalia WhatsApp/Instagram pronta.
 - **Scarica o stampa subito**: esporta l'immagine HD per Storie, Post social e WhatsApp, oppure stampa la locandina A4 da esposizione con logo e QR vetrina.
+- **⚡ Lampi Taaaac inclusi ogni mese**: hai 12 Lampi mensili inclusi per creare sfondi fotografici AI (i ritocchi a testi e colori sono sempre illimitati e gratuiti) e puoi richiedere una ricarica extra con un clic.
 
 ---
 
