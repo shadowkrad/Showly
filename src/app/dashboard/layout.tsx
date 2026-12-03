@@ -19,6 +19,7 @@ import {
   Users,
   Gift,
   Award,
+  Megaphone,
 } from "lucide-react";
 import { TaaaacLogo, ShowlyModuleIcon } from "@/components/common/TaaaacLogo";
 import SidebarGruppi, { ElementoMenu } from "@/components/dashboard/SidebarGruppi";
@@ -205,6 +206,23 @@ export default function DashboardLayout({
                   Fidelity
                 </span>
               </Link>
+              <Link
+                href="/dashboard/marketing"
+                onClick={() => setMobileOpen(false)}
+                className={`flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold transition-all ${
+                  isActive("/dashboard/marketing")
+                    ? "bg-amber-500 text-slate-950 font-bold shadow-md shadow-amber-500/25"
+                    : "text-slate-300 hover:bg-slate-800 hover:text-white"
+                }`}
+              >
+                <div className="flex items-center gap-3 min-w-0">
+                  <Megaphone className="w-4 h-4 shrink-0 text-amber-400" />
+                  <span className="truncate">Marketing &amp; AI</span>
+                </div>
+                <span className="text-[9px] px-1.5 py-0.5 rounded-md font-semibold bg-amber-500/20 text-amber-300">
+                  Promo
+                </span>
+              </Link>
             </div>
 
             {/* Sezione Configurazione Standard Taaaac */}
@@ -266,7 +284,7 @@ export default function DashboardLayout({
             <div className="flex items-center justify-between px-1 text-[10px] text-slate-400/70 font-mono pt-1">
               <span>Showly · Taaaac</span>
               <span className="bg-slate-800/80 text-slate-400 border border-slate-700/60 px-1.5 py-0.5 rounded text-[9px] font-mono">
-                v1.1.0
+                v1.2.0
               </span>
             </div>
           </div>
