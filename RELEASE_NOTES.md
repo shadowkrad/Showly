@@ -4,6 +4,22 @@ Tutte le modifiche, funzionalità e correzioni apportate al modulo **Showly** se
 
 ---
 
+## Novità della Versione 1.2.0 (Minor)
+
+### 📈 Visite della Vetrina Online con Grafico (7 / 30 giorni)
+- **Contatore e grafico interattivo delle visite** nella nuova sezione Marketing: vedi quante persone visitano la tua vetrina digitale e lo showroom (oggi, ieri, ultimi 7 e 30 giorni, bot esclusi) per misurare il ritorno di ogni invito o storia social.
+
+### 📣 Nuova Cabina Marketing, Compleanni & Inviti VIP 1-Click
+- **Compleanni in arrivo**: vedi subito chi compie gli anni oggi e nei prossimi 7, 30 o 60 giorni, crei con un clic il Buono Compleanno dedicato e invii gli auguri personalizzati su WhatsApp o Email con il link del regalo allegato.
+- **Clienti quasi a premio & inattivi**: scopri chi è vicino a un premio fedeltà (per mandargli la tessera punti) e chi non passa in atelier da oltre 45 giorni per invitarlo a scoprire le nuove creazioni.
+- **Inviti VIP & controllo rubrica**: invii inviti riservati agli ospiti VIP e vedi subito a quante schede manca ancora la data di nascita.
+
+### 🎨 Studio Grafico AI per Atelier & Bottega
+- **Locandina completa da una tua frase**: descrivi con parole tue l'evento o la creazione (nuova collezione, apertura straordinaria, pezzi unici d'autore) e l'intelligenza artificiale prepara titoli, sigillo, stile editoriale, colori, foto di sfondo su misura e didascalia WhatsApp/Instagram pronta.
+- **Scarica o stampa subito**: esporta l'immagine HD per Storie, Post social e WhatsApp, oppure stampa la locandina A4 da esposizione con logo e QR vetrina.
+
+---
+
 ## Novità della Versione 1.1.7 (Hotfix / Patch di sicurezza)
 
 ### 🔒 Aggiornamento di Sicurezza
