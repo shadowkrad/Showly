@@ -13,6 +13,7 @@ Tutte le modifiche, funzionalità e correzioni apportate al modulo **Showly** se
 - **Compleanni in arrivo**: vedi subito chi compie gli anni oggi e nei prossimi 7, 30 o 60 giorni, crei con un clic il Buono Compleanno dedicato e invii gli auguri personalizzati su WhatsApp o Email con il link del regalo allegato.
 - **Clienti quasi a premio & inattivi**: scopri chi è vicino a un premio fedeltà (per mandargli la tessera punti) e chi non passa in atelier da oltre 45 giorni per invitarlo a scoprire le nuove creazioni.
 - **Inviti VIP & controllo rubrica**: invii inviti riservati agli ospiti VIP e vedi subito a quante schede manca ancora la data di nascita.
+- **Giorni di assenza sempre aggiornati**: il carico dei punti in cassa conta come visita: i giorni di assenza partono sempre dal contatto o dal carico punti più recente.
 
 ### 🎨 Studio Grafico AI per Atelier & Bottega
 - **Locandina completa da una tua frase**: descrivi con parole tue l'evento o la creazione (nuova collezione, apertura straordinaria, pezzi unici d'autore) e l'intelligenza artificiale prepara titoli, sigillo, stile editoriale, colori, foto di sfondo su misura e didascalia WhatsApp/Instagram pronta.

@@ -6,6 +6,11 @@ import { assicuraTokenTessera, leggiRegole } from "@/lib/fidelity";
 import { emettiBuono, TipoValore } from "@/lib/buoni";
 import { numeroPerWhatsApp, puoRicevereMessaggi } from "@/lib/phone";
 
+// Caricare punti in cassa o per un appuntamento/ordine conta come visita: i giorni di assenza
+// partono dal piu' recente tra l'ultima visita e l'ultimo carico punti.
+const piuRecente = (a: Date | null | undefined, b: Date | null | undefined): Date | null =>
+  !a ? b ?? null : !b ? a : new Date(a).getTime() >= new Date(b).getTime() ? a : b;
+
 export const dynamic = "force-dynamic";
 
 const MESI_BREVI = ["gen", "feb", "mar", "apr", "mag", "giu", "lug", "ago", "set", "ott", "nov", "dic"];
@@ -68,7 +73,7 @@ export async function GET(req: NextRequest) {
     const waNumero = okWa ? numeroPerWhatsApp(tel) : "";
     const consensoMarketing = Boolean(c.consensoPrivacy && c.stato !== "DISISCRITTO");
     const visite = c.pointsMovements.length;
-    const ultimaData = c.ultimoContatto ?? c.pointsMovements[0]?.createdAt ?? null;
+    const ultimaData = piuRecente(c.ultimoContatto, c.pointsMovements[0]?.createdAt);
     const isVip = c.stato === "VIP" || visite >= 4 || c.loyaltyPoints >= 100;
 
     if (okWa) conCellulare++;
