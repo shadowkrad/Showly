@@ -97,7 +97,7 @@ export default function DashboardLayout({
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900 flex flex-col">
       {/* Mobile Top Bar */}
-      <div className="md:hidden flex items-center justify-between px-4 py-2.5 bg-slate-900 text-white border-b border-slate-800 sticky top-0 z-40">
+      <div className="md:hidden flex items-center justify-between px-4 py-2.5 pt-[max(0.625rem,env(safe-area-inset-top))] bg-slate-900 text-white border-b border-slate-800 sticky top-0 z-40">
         <Link href="/dashboard" className="flex items-center gap-2 min-w-0">
           <TaaaacLogo iconSize={20} textSize="text-base" showBadge={true} badgeText="Showly" />
         </Link>
