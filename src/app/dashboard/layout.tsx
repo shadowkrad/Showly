@@ -283,9 +283,6 @@ export default function DashboardLayout({
 
             <div className="flex items-center justify-between px-1 text-[10px] text-slate-400/70 font-mono pt-1">
               <span>Showly · Taaaac</span>
-              <span className="bg-slate-800/80 text-slate-400 border border-slate-700/60 px-1.5 py-0.5 rounded text-[9px] font-mono">
-                v1.2.0
-              </span>
             </div>
           </div>
         </aside>
