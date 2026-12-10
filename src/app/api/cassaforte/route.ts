@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { isAdminAuthenticated } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { loadArticoli, ArticoloDTO } from "@/app/api/catalogo/route";
 import { DEFAULT_SHOWLY_CONFIG } from "@/lib/config";
@@ -126,6 +127,9 @@ async function loadInviti(): Promise<InvitoCassaforteDTO[]> {
 }
 
 export async function GET(req: NextRequest) {
+  if (!new URL(req.url).searchParams.get("token") && !(await isAdminAuthenticated())) {
+    return NextResponse.json({ error: "Non autorizzato" }, { status: 401 });
+  }
   const { searchParams } = new URL(req.url);
   const token = searchParams.get("token");
   const pin = searchParams.get("pin") || "";
@@ -271,6 +275,9 @@ export async function GET(req: NextRequest) {
 }
 
 export async function POST(req: NextRequest) {
+  if (!(await isAdminAuthenticated())) {
+    return NextResponse.json({ error: "Non autorizzato" }, { status: 401 });
+  }
   try {
     const body = await req.json();
     const inviti = await loadInviti();
@@ -332,6 +339,9 @@ export async function POST(req: NextRequest) {
 }
 
 export async function PATCH(req: NextRequest) {
+  if (!(await isAdminAuthenticated())) {
+    return NextResponse.json({ error: "Non autorizzato" }, { status: 401 });
+  }
   try {
     const body = await req.json();
     const inviti = await loadInviti();
@@ -365,6 +375,9 @@ export async function PATCH(req: NextRequest) {
 }
 
 export async function DELETE(req: NextRequest) {
+  if (!(await isAdminAuthenticated())) {
+    return NextResponse.json({ error: "Non autorizzato" }, { status: 401 });
+  }
   try {
     const { searchParams } = new URL(req.url);
     const id = searchParams.get("id");
