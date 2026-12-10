@@ -1,4 +1,5 @@
 import { cookies } from "next/headers";
+import { creaCookieFirmato, verificaCookieFirmato } from "./firma-sessione";
 
 export const ADMIN_COOKIE_NAME = "showly_admin_session";
 export const MAINTENANCE_COOKIE_NAME = "showly_maintenance_session";
@@ -18,7 +19,7 @@ export interface MaintenanceSessionData {
 export async function isAdminAuthenticated(): Promise<boolean> {
   const cookieStore = await cookies();
   const session = cookieStore.get(ADMIN_COOKIE_NAME);
-  return session?.value === "authenticated_admin";
+  return verificaCookieFirmato("showly-admin", session?.value);
 }
 
 /**
@@ -72,7 +73,7 @@ export function verifyAdminPasswordOrPin(input: string): boolean {
  */
 export async function setAdminSession(): Promise<void> {
   const cookieStore = await cookies();
-  cookieStore.set(ADMIN_COOKIE_NAME, "authenticated_admin", {
+  cookieStore.set(ADMIN_COOKIE_NAME, await creaCookieFirmato("showly-admin", 7), {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
     sameSite: "lax",

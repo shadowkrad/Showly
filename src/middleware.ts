@@ -1,13 +1,14 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import { ADMIN_COOKIE_NAME } from "@/lib/auth";
+import { verificaCookieFirmato } from "@/lib/firma-sessione";
 
-export function middleware(request: NextRequest) {
+export async function middleware(request: NextRequest) {
   const pathname = request.nextUrl.pathname;
   const sessionCookie = request.cookies.get(ADMIN_COOKIE_NAME)?.value;
 
   // Protegge /dashboard richiedendo l'autenticazione (o l'accesso 1-Click su ambiente Demo)
-  if (pathname.startsWith("/dashboard") && sessionCookie !== "authenticated_admin") {
+  if (pathname.startsWith("/dashboard") && !(await verificaCookieFirmato("showly-admin", sessionCookie))) {
     const loginUrl = new URL("/login", request.url);
     return NextResponse.redirect(loginUrl);
   }
