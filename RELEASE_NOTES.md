@@ -7,6 +7,7 @@ Tutte le modifiche, funzionalità e correzioni apportate al modulo **Showly** se
 ## Novità della Versione 1.2.2 (Patch) — in sviluppo
 
 ### 🔒 Sicurezza: accesso amministratore firmato
+- Cassaforte, catalogo, newsletter, elenco clienti e dispositivi ora richiedono di essere collegati (il link pubblico della cassaforte con il suo codice continua a funzionare): prima chiunque conoscesse l'indirizzo poteva leggerli o modificarli.
 - Il "biglietto" di accesso dell'amministratore non è più un testo fisso: contiene una scadenza e una firma calcolata con la chiave segreta del gestionale. Un biglietto inventato non vale più.
 - Chi è già collegato dovrà rientrare una volta dopo l'aggiornamento.
 
