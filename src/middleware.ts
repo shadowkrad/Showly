@@ -8,7 +8,7 @@ export async function middleware(request: NextRequest) {
   const sessionCookie = request.cookies.get(ADMIN_COOKIE_NAME)?.value;
 
   // Protegge /dashboard richiedendo l'autenticazione (o l'accesso 1-Click su ambiente Demo)
-  if (pathname.startsWith("/dashboard") && !(await verificaCookieFirmato("showly-admin", sessionCookie))) {
+  if (pathname.startsWith("/dashboard") && !(await verificaCookieFirmato("showly-admin-v2", sessionCookie))) {
     const loginUrl = new URL("/login", request.url);
     return NextResponse.redirect(loginUrl);
   }

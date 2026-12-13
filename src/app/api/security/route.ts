@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import QRCode from "qrcode";
 import { prisma } from "@/lib/db";
 import { isAdminAuthenticated } from "@/lib/auth";
+import { puoConfigurareSicurezza, assicuraUtenteTitolare, secondoFattoreObbligatorio, statoSecondoFattore } from "@/lib/secondo-fattore";
 import {
   generateBase32Secret,
   generateTotpUri,
@@ -40,7 +41,7 @@ export async function GET(req: NextRequest) {
 }
 
 export async function POST(req: NextRequest) {
-  const isAuth = await isAdminAuthenticated();
+  const isAuth = await puoConfigurareSicurezza();
   if (!isAuth) {
     return NextResponse.json({ error: "Non autorizzato" }, { status: 401 });
   }
@@ -48,15 +49,15 @@ export async function POST(req: NextRequest) {
   const action = req.nextUrl.searchParams.get("action");
 
   try {
-    const user = await prisma.user.findFirst({
-      orderBy: { createdAt: "asc" },
-    });
+    const user = await assicuraUtenteTitolare();
 
     if (!user) {
       return NextResponse.json({ error: "Utente non trovato" }, { status: 404 });
     }
 
     if (action === "setup-mfa") {
+      // non sovrascrivere un codice già attivo: chiuderebbe fuori il titolare
+      if (user.mfaEnabled) return NextResponse.json({ error: "Il codice dell'app è già attivo: disattivalo prima di rifarlo." }, { status: 409 });
       const secret = generateBase32Secret();
       const otpUri = generateTotpUri(secret, user.email, "Taaaac Showly");
       const qrCode = await QRCode.toDataURL(otpUri);
@@ -100,6 +101,10 @@ export async function POST(req: NextRequest) {
     }
 
     if (action === "disable-mfa") {
+      if (!(await isAdminAuthenticated())) return NextResponse.json({ error: "Non autorizzato" }, { status: 401 });
+      if (secondoFattoreObbligatorio() && !(await statoSecondoFattore()).passkey) {
+        return NextResponse.json({ error: "Il secondo fattore è obbligatorio: registra prima una passkey su un dispositivo." }, { status: 409 });
+      }
       await prisma.user.update({
         where: { id: user.id },
         data: {

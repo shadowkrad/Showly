@@ -31,6 +31,8 @@ export default function LoginPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
+  const [richiediCodice, setRichiediCodice] = useState(false);
+  const [codice, setCodice] = useState("");
 
   // Credenziali Staff
   const [pin, setPin] = useState("");
@@ -162,6 +164,7 @@ export default function LoginPage() {
       if (loginMode === "titolare") {
         payload.email = email.trim();
         payload.password = password;
+        if (richiediCodice) payload.codice = codice.trim();
       } else {
         payload.pin = pin;
       }
@@ -176,6 +179,19 @@ export default function LoginPage() {
 
       if (!res.ok) {
         throw new Error(data.error || "Credenziali non valide");
+      }
+
+      if (data.mfaRequired) {
+        setRichiediCodice(true);
+        return;
+      }
+      if (data.passkeyRequired) {
+        await handleBiometricLogin();
+        return;
+      }
+      if (data.daConfigurare) {
+        window.location.href = "/configura-sicurezza";
+        return;
       }
 
       router.push("/dashboard");
@@ -364,6 +380,20 @@ export default function LoginPage() {
                   </button>
                 </div>
               </div>
+
+              {richiediCodice && (
+                <div>
+                  <label className="block text-xs font-bold text-slate-300 mb-1.5">Codice dell&apos;app (o di recupero)</label>
+                  <input
+                    autoFocus
+                    autoComplete="one-time-code"
+                    value={codice}
+                    onChange={(e) => setCodice(e.target.value)}
+                    placeholder="123456"
+                    className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-center text-lg font-bold tracking-widest text-white focus:outline-none focus:border-purple-500"
+                  />
+                </div>
+              )}
 
               <button
                 type="submit"

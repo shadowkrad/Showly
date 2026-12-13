@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
 import { prisma } from "@/lib/db";
-import { setAdminSession, verifyAdminPasswordOrPin, isDemoEnvironment } from "@/lib/auth";
+import { setAdminSession, setConfigSession, verifyAdminPasswordOrPin, isDemoEnvironment } from "@/lib/auth";
+import { secondoFattoreObbligatorio, statoSecondoFattore, verificaCodiceSecondoFattore } from "@/lib/secondo-fattore";
 import {
   getClientIp,
   checkIpRateLimit,
@@ -119,7 +120,12 @@ export async function POST(req: NextRequest) {
           authSuccess = true;
           authRole = localUser.ruolo || "ADMIN";
           operatorName = localUser.nome || cleanEmail;
-        } else if (verifyAdminPasswordOrPin(rawPassword)) {
+        } else if (
+          // il PIN non vale come password del titolare
+          ((!process.env.INITIAL_ADMIN_EMAIL || cleanEmail === process.env.INITIAL_ADMIN_EMAIL.trim().toLowerCase()) &&
+            [process.env.INITIAL_ADMIN_PASSWORD, process.env.ADMIN_PASSWORD].some((p) => p?.trim() === rawPassword)) ||
+          (isDemoEnvironment(host) && verifyAdminPasswordOrPin(rawPassword))
+        ) {
           authSuccess = true;
           authRole = "ADMIN";
           operatorName = "Amministratore Showroom";
@@ -162,6 +168,25 @@ export async function POST(req: NextRequest) {
         { error: "Inserisci email e password per accedere." },
         { status: 400 }
       );
+    }
+
+    // Titolare (email + password): serve anche il secondo fattore
+    if (email && secondoFattoreObbligatorio() && !isDemoEnvironment(host)) {
+      const fattore = await statoSecondoFattore();
+      if (fattore.codice) {
+        const codice = String(body.codice || "").trim();
+        if (!codice) return NextResponse.json({ success: false, mfaRequired: true, passkey: fattore.passkey });
+        if (!(await verificaCodiceSecondoFattore(codice))) {
+          recordFailedIpAttempt(ip);
+          return NextResponse.json({ error: "Codice di verifica errato o scaduto.", mfaRequired: true }, { status: 401 });
+        }
+      } else if (fattore.passkey) {
+        return NextResponse.json({ success: false, passkeyRequired: true });
+      } else {
+        resetIpAttempts(ip);
+        await setConfigSession();
+        return NextResponse.json({ success: true, daConfigurare: true });
+      }
     }
 
     resetIpAttempts(ip);

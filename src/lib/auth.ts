@@ -3,6 +3,8 @@ import { creaCookieFirmato, verificaCookieFirmato } from "./firma-sessione";
 
 export const ADMIN_COOKIE_NAME = "showly_admin_session";
 export const MAINTENANCE_COOKIE_NAME = "showly_maintenance_session";
+// Sessione LIMITATA (30 minuti): password giusta ma secondo fattore non ancora configurato. Apre solo la configurazione.
+export const CONFIG_COOKIE_NAME = "showly_config_session";
 
 export interface MaintenanceSessionData {
   isMaintenance: boolean;
@@ -19,7 +21,7 @@ export interface MaintenanceSessionData {
 export async function isAdminAuthenticated(): Promise<boolean> {
   const cookieStore = await cookies();
   const session = cookieStore.get(ADMIN_COOKIE_NAME);
-  return verificaCookieFirmato("showly-admin", session?.value);
+  return verificaCookieFirmato("showly-admin-v2", session?.value);
 }
 
 /**
@@ -73,7 +75,8 @@ export function verifyAdminPasswordOrPin(input: string): boolean {
  */
 export async function setAdminSession(): Promise<void> {
   const cookieStore = await cookies();
-  cookieStore.set(ADMIN_COOKIE_NAME, await creaCookieFirmato("showly-admin", 7), {
+  cookieStore.delete(CONFIG_COOKIE_NAME);
+  cookieStore.set(ADMIN_COOKIE_NAME, await creaCookieFirmato("showly-admin-v2", 7), {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
     sameSite: "lax",
@@ -82,11 +85,28 @@ export async function setAdminSession(): Promise<void> {
   });
 }
 
+export async function setConfigSession(): Promise<void> {
+  const cookieStore = await cookies();
+  cookieStore.set(CONFIG_COOKIE_NAME, await creaCookieFirmato("showly-config", 1 / 48), {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "lax",
+    maxAge: 60 * 30,
+    path: "/",
+  });
+}
+
+export async function haSessioneConfigurazione(): Promise<boolean> {
+  const cookieStore = await cookies();
+  return verificaCookieFirmato("showly-config", cookieStore.get(CONFIG_COOKIE_NAME)?.value);
+}
+
 /**
  * Elimina la sessione amministratore corrente
  */
 export async function clearAdminSession(): Promise<void> {
   const cookieStore = await cookies();
+  cookieStore.delete(CONFIG_COOKIE_NAME);
   cookieStore.delete(ADMIN_COOKIE_NAME);
   cookieStore.delete(MAINTENANCE_COOKIE_NAME);
 }
