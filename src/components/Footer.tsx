@@ -1,4 +1,5 @@
 "use client";
+import LinkTessera from "@/components/LinkTessera";
 
 import { useState, useEffect } from "react";
 import { ShowlyConfig } from "@/lib/config";
@@ -191,6 +192,7 @@ export default function Footer({ config, isMobilePreview = false }: FooterProps)
           </div>
         </div>
       </div>
+      <LinkTessera />
     </footer>
   );
 }
