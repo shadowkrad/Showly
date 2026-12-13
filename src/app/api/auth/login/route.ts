@@ -143,27 +143,7 @@ export async function POST(req: NextRequest) {
 
       await resetAccountAttempts(cleanEmail);
     }
-    // ── MODALITÀ B: STAFF CON PIN RAPIDO ──
-    else if (pin) {
-      const cleanPin = String(pin).trim();
-      const masterPin = process.env.ADMIN_PIN?.trim();
-
-      if (masterPin && cleanPin === masterPin) {
-        authSuccess = true;
-        authRole = "STAFF";
-        operatorName = "Staff Showroom";
-      } else if (verifyAdminPasswordOrPin(cleanPin)) {
-        authSuccess = true;
-        authRole = "ADMIN";
-        operatorName = "Postazione Showroom";
-      } else {
-        recordFailedIpAttempt(ip);
-        return NextResponse.json(
-          { error: "PIN non valido o non riconosciuto." },
-          { status: 401 }
-        );
-      }
-    } else {
+    else {
       return NextResponse.json(
         { error: "Inserisci email e password per accedere." },
         { status: 400 }

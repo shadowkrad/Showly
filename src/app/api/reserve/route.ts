@@ -1,9 +1,9 @@
+import { puoOperare } from "@/lib/accesso";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
-import { isAdminAuthenticated } from "@/lib/auth";
 
 export async function GET() {
-  const isAuth = await isAdminAuthenticated();
+  const isAuth = await puoOperare();
   if (!isAuth) {
     return NextResponse.json({ error: "Accesso non autorizzato" }, { status: 401 });
   }
@@ -52,7 +52,7 @@ export async function POST(req: NextRequest) {
 }
 
 export async function PATCH(req: NextRequest) {
-  const isAuth = await isAdminAuthenticated();
+  const isAuth = await puoOperare();
   if (!isAuth) {
     return NextResponse.json({ error: "Accesso non autorizzato" }, { status: 401 });
   }
