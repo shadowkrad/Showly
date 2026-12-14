@@ -1,6 +1,7 @@
 import { NextRequest } from "next/server";
 import { prisma } from "@/lib/db";
 import { isAdminAuthenticated, setAdminSession } from "@/lib/auth";
+import { puoConfigurareSicurezza, secondoFattoreObbligatorio, statoSecondoFattore } from "@/lib/secondo-fattore";
 import {
   generateRegistrationOptions,
   verifyRegistrationResponse,
@@ -81,7 +82,7 @@ async function consumeChallenge(challenge: string, type: "registration" | "authe
  * Genera le opzioni per registrare un nuovo dispositivo hardware (FIDO2 / Biometria)
  */
 export async function getDeviceRegistrationOptions(req: NextRequest) {
-  const isAuth = await isAdminAuthenticated();
+  const isAuth = await puoConfigurareSicurezza();
   if (!isAuth) {
     return { ok: false, error: "Accesso non autorizzato. Effettua prima l'accesso con credenziali.", status: 401 };
   }
@@ -105,7 +106,7 @@ export async function getDeviceRegistrationOptions(req: NextRequest) {
     })),
     authenticatorSelection: {
       residentKey: "preferred",
-      userVerification: "preferred",
+      userVerification: "required",
       authenticatorAttachment: "platform", // sensore biometrico / sblocco nativo del dispositivo
     },
   });
@@ -122,7 +123,7 @@ export async function verifyAndSaveDeviceRegistration(
   req: NextRequest,
   body: { response: any; deviceName?: string; deviceType?: string }
 ) {
-  const isAuth = await isAdminAuthenticated();
+  const isAuth = await puoConfigurareSicurezza();
   if (!isAuth) {
     return { ok: false, error: "Accesso non autorizzato", status: 401 };
   }
@@ -267,11 +268,8 @@ export async function getDeviceLoginOptions(req: NextRequest) {
 
   const options = await generateAuthenticationOptions({
     rpID: config.rpID,
-    userVerification: "preferred",
-    allowCredentials: activeDevices.map((d) => ({
-      id: d.credentialId,
-      transports: JSON.parse(d.transports || "[]"),
-    })),
+    userVerification: "required",
+    allowCredentials: activeDevices.map((d) => ({ id: d.credentialId })),
   });
 
   await saveChallenge(options.challenge, "authentication");
@@ -438,6 +436,14 @@ export async function toggleDeviceStatus(id: string, action: "REVOKE" | "RESTORE
   const isAuth = await isAdminAuthenticated();
   if (!isAuth) {
     return { ok: false, error: "Non autorizzato", status: 401 };
+  }
+
+  // l'ultimo secondo fattore del titolare non si toglie
+  if (action !== "RESTORE" && secondoFattoreObbligatorio() && !(await statoSecondoFattore()).codice) {
+    const questo = await prisma.registeredDevice.findUnique({ where: { id }, select: { status: true } });
+    if (questo?.status === "ACTIVE" && (await prisma.registeredDevice.count({ where: { status: "ACTIVE" } })) <= 1) {
+      return { ok: false, error: "È l'unico secondo fattore rimasto: registra un altro dispositivo o attiva il codice dell'app prima di scollegarlo.", status: 409 };
+    }
   }
 
   if (action === "DELETE") {

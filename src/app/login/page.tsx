@@ -1,5 +1,6 @@
 "use client";
 
+import AccessoCollaboratore from "@/components/AccessoCollaboratore";
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
@@ -12,7 +13,6 @@ import {
   Sparkles,
   ArrowLeft,
   KeyRound,
-  Delete,
   ExternalLink,
   Eye,
   EyeOff,
@@ -31,9 +31,10 @@ export default function LoginPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
+  const [richiediCodice, setRichiediCodice] = useState(false);
+  const [codice, setCodice] = useState("");
 
   // Credenziali Staff
-  const [pin, setPin] = useState("");
 
   const [honeypot, setHoneypot] = useState("");
   const [loading, setLoading] = useState(false);
@@ -107,17 +108,6 @@ export default function LoginPage() {
     }
   };
 
-  const handlePinDigit = (digit: string) => {
-    if (pin.length < 6) {
-      setPin((prev) => prev + digit);
-      setErrorMsg("");
-    }
-  };
-
-  const handlePinDelete = () => {
-    setPin((prev) => prev.slice(0, -1));
-  };
-
   const handleDemoLogin = async () => {
     setDemoLoading(true);
     setErrorMsg("");
@@ -143,28 +133,18 @@ export default function LoginPage() {
     if (e) e.preventDefault();
     setErrorMsg("");
 
-    if (loginMode === "titolare") {
-      if (!email.trim() || !password) {
-        setErrorMsg("Inserisci l'indirizzo email e la password dell'account.");
-        return;
-      }
-    } else {
-      if (!pin || pin.length < 4) {
-        setErrorMsg("Inserisci il PIN di almeno 4 cifre per accedere.");
-        return;
-      }
+    if (!email.trim() || !password) {
+      setErrorMsg("Inserisci l'indirizzo email e la password dell'account.");
+      return;
     }
 
     setLoading(true);
 
     try {
       const payload: any = { honeypot };
-      if (loginMode === "titolare") {
-        payload.email = email.trim();
-        payload.password = password;
-      } else {
-        payload.pin = pin;
-      }
+      payload.email = email.trim();
+      payload.password = password;
+      if (richiediCodice) payload.codice = codice.trim();
 
       const res = await fetch("/api/auth/login", {
         method: "POST",
@@ -178,10 +158,22 @@ export default function LoginPage() {
         throw new Error(data.error || "Credenziali non valide");
       }
 
+      if (data.mfaRequired) {
+        setRichiediCodice(true);
+        return;
+      }
+      if (data.passkeyRequired) {
+        await handleBiometricLogin();
+        return;
+      }
+      if (data.daConfigurare) {
+        window.location.href = "/configura-sicurezza";
+        return;
+      }
+
       router.push("/dashboard");
     } catch (err: any) {
       setErrorMsg(err.message || "Si è verificato un errore durante l'accesso.");
-      if (loginMode === "pin") setPin("");
     } finally {
       setLoading(false);
     }
@@ -302,7 +294,7 @@ export default function LoginPage() {
               }`}
             >
               <KeyRound className="w-3.5 h-3.5" />
-              Staff (PIN)
+              Collaboratore
             </button>
           </div>
 
@@ -365,6 +357,20 @@ export default function LoginPage() {
                 </div>
               </div>
 
+              {richiediCodice && (
+                <div>
+                  <label className="block text-xs font-bold text-slate-300 mb-1.5">Codice dell&apos;app (o di recupero)</label>
+                  <input
+                    autoFocus
+                    autoComplete="one-time-code"
+                    value={codice}
+                    onChange={(e) => setCodice(e.target.value)}
+                    placeholder="123456"
+                    className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-center text-lg font-bold tracking-widest text-white focus:outline-none focus:border-purple-500"
+                  />
+                </div>
+              )}
+
               <button
                 type="submit"
                 disabled={loading}
@@ -387,73 +393,8 @@ export default function LoginPage() {
               </div>
             </form>
           ) : (
-            /* FORM 2: STAFF SHOWROOM CON PIN TOUCH */
-            <div className="space-y-4">
-              <div className="text-center">
-                <p className="text-xs text-slate-400 mb-2">
-                  Inserisci il PIN rapido a 4 cifre per accedere alla postazione showroom o ai cataloghi
-                </p>
-
-                {/* Pallini Cifre Mascherate */}
-                <div className="flex items-center justify-center gap-3 py-3">
-                  {[0, 1, 2, 3].map((idx) => (
-                    <div
-                      key={idx}
-                      className={`w-4 h-4 rounded-full border transition-all ${
-                        pin.length > idx
-                          ? "bg-purple-500 border-purple-500 scale-110 shadow-sm shadow-purple-500/50"
-                          : "border-slate-700 bg-slate-950"
-                      }`}
-                    />
-                  ))}
-                </div>
-              </div>
-
-              {/* Tastierino Touch */}
-              <div className="grid grid-cols-3 gap-2 pt-2">
-                {["1", "2", "3", "4", "5", "6", "7", "8", "9"].map((digit) => (
-                  <button
-                    key={digit}
-                    type="button"
-                    onClick={() => handlePinDigit(digit)}
-                    className="h-12 bg-slate-800/80 hover:bg-slate-750 active:bg-slate-700 border border-slate-700/60 rounded-xl text-base font-bold text-white transition flex items-center justify-center cursor-pointer shadow-sm active:scale-95"
-                  >
-                    {digit}
-                  </button>
-                ))}
-                <button
-                  type="button"
-                  onClick={() => setPin("")}
-                  className="h-12 bg-slate-900 hover:bg-slate-850 active:bg-slate-800 border border-slate-800 rounded-xl text-xs font-semibold text-slate-400 transition flex items-center justify-center cursor-pointer"
-                >
-                  Cancella
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handlePinDigit("0")}
-                  className="h-12 bg-slate-800/80 hover:bg-slate-750 active:bg-slate-700 border border-slate-700/60 rounded-xl text-base font-bold text-white transition flex items-center justify-center cursor-pointer shadow-sm active:scale-95"
-                >
-                  0
-                </button>
-                <button
-                  type="button"
-                  onClick={handlePinDelete}
-                  className="h-12 bg-slate-900 hover:bg-slate-850 active:bg-slate-800 border border-slate-800 rounded-xl text-slate-400 transition flex items-center justify-center cursor-pointer"
-                >
-                  <Delete className="w-4 h-4" />
-                </button>
-              </div>
-
-              <button
-                type="button"
-                onClick={() => handleSubmit()}
-                disabled={loading || pin.length < 4}
-                className="w-full mt-2 bg-purple-600 hover:bg-purple-700 active:scale-98 text-white font-bold py-3.5 px-4 rounded-xl text-sm transition flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 shadow-lg shadow-purple-600/20"
-              >
-                {loading ? "Verifica PIN..." : "Sblocca Postazione"}
-                <ArrowRight className="w-4 h-4" />
-              </button>
-            </div>
+            /* accesso personale del collaboratore */
+            <AccessoCollaboratore />
           )}
         </div>
 

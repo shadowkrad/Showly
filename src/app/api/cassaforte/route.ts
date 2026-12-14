@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
-import { isAdminAuthenticated } from "@/lib/auth";
+import { isAdminAuthenticated, isDemoEnvironment } from "@/lib/auth";
 import { prisma } from "@/lib/db";
-import { loadArticoli, ArticoloDTO } from "@/app/api/catalogo/route";
+import { loadArticoli, type ArticoloDTO } from "@/lib/catalogo-articoli";
 import { DEFAULT_SHOWLY_CONFIG } from "@/lib/config";
 
 export interface InvitoCassaforteDTO {
@@ -54,11 +54,13 @@ function getInitialSeedInvites(): InvitoCassaforteDTO[] {
 
 async function loadInviti(): Promise<InvitoCassaforteDTO[]> {
   try {
-    const rows = await prisma.invitoCassaforte.findMany({
-      orderBy: { createdAt: "desc" },
-    });
+    // l'invito di esempio ha codice e PIN noti: esiste solo nelle demo
+    const demo = isDemoEnvironment();
+    const rows = (await prisma.invitoCassaforte.findMany({ orderBy: { createdAt: "desc" } })).filter(
+      (r) => demo || r.token !== "VIP-AURORA-2026",
+    );
 
-    if (rows.length === 0) {
+    if (rows.length === 0 && demo) {
       const seed = getInitialSeedInvites();
       try {
         for (const inv of seed) {
@@ -119,12 +121,15 @@ async function loadInviti(): Promise<InvitoCassaforteDTO[]> {
     globalForVault.memoryVaultInvites = mapped;
     return mapped;
   } catch {
+    if (!isDemoEnvironment()) return [];
     if (!globalForVault.memoryVaultInvites) {
       globalForVault.memoryVaultInvites = getInitialSeedInvites();
     }
     return globalForVault.memoryVaultInvites;
   }
 }
+
+const pinSbagliati = new Map<string, { n: number; fino: number }>();
 
 export async function GET(req: NextRequest) {
   if (!new URL(req.url).searchParams.get("token") && !(await isAdminAuthenticated())) {
@@ -193,7 +198,12 @@ export async function GET(req: NextRequest) {
           brandName: DEFAULT_SHOWLY_CONFIG.brand.name,
         });
       }
+      const sbagli = pinSbagliati.get(invito.id);
+      if (sbagli && sbagli.n >= 8 && sbagli.fino > Date.now()) {
+        return NextResponse.json({ error: "Troppi tentativi: riprova tra 15 minuti.", requiresPin: true }, { status: 429 });
+      }
       if (pin.trim() !== invito.pinAccesso.trim()) {
+        pinSbagliati.set(invito.id, { n: (sbagli && sbagli.fino > Date.now() ? sbagli.n : 0) + 1, fino: Date.now() + 15 * 60e3 });
         return NextResponse.json(
           {
             error: "Codice PIN non corretto. Verifica il codice ricevuto dall'Atelier.",

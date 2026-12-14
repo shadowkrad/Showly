@@ -1,3 +1,4 @@
+import { puoOperare } from "@/lib/accesso";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { DEFAULT_SHOWLY_CONFIG, ShowlyConfig } from "@/lib/config";
@@ -5,6 +6,17 @@ import { isAdminAuthenticated } from "@/lib/auth";
 import { leggiConfigSalvata, proteggiDatiAttivita } from "@/lib/anagrafica-attivita";
 
 export async function GET() {
+  const risposta = await configCompleta();
+  if (await puoOperare()) return risposta;
+  // al pubblico la vetrina senza i pezzi riservati (Cassaforte) e quelli nascosti
+  const cfg = await risposta.json();
+  if (Array.isArray(cfg.catalog?.items)) {
+    cfg.catalog.items = cfg.catalog.items.filter((i: { visibilita?: string }) => i.visibilita !== "CASSAFORTE" && i.visibilita !== "NASCOSTO");
+  }
+  return NextResponse.json(cfg);
+}
+
+async function configCompleta() {
   let whatsappEnabled = true;
   let coreWhatsappPhone: string | undefined;
 

@@ -39,6 +39,7 @@ import Footer from "@/components/Footer";
 import FloatingWhatsAppWidget from "@/components/FloatingWhatsAppWidget";
 import TelegramHubCard, { TelegramHubData } from "@/components/dashboard/TelegramHubCard";
 import FidelitySettingsPanel, { FidelitySettingsData } from "@/components/dashboard/FidelitySettingsPanel";
+import CollaboratoriCard from "@/components/dashboard/CollaboratoriCard";
 import RegisteredDevicesCard from "@/components/dashboard/RegisteredDevicesCard";
 import EditorCartaGrafica from "@/components/carta-grafica/EditorCartaGrafica";
 
@@ -1240,6 +1241,7 @@ export default function ShowlyImpostazioniPage() {
           {inGruppo("dispositivi") && titoloSezione("dispositivi")}
           {inGruppo("dispositivi") && (
             <div className="space-y-6">
+              <CollaboratoriCard />
               <RegisteredDevicesCard />
             </div>
           )}

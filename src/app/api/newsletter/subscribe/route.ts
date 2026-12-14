@@ -58,9 +58,10 @@ export async function POST(req: NextRequest) {
       const aggiornato = await prisma.clienteNewsletter.update({
         where: { id: existing.id },
         data: {
-          nome: nome?.trim() || existing.nome,
-          email: trimmedEmail || existing.email,
-          telefono: trimmedTelefono || existing.telefono,
+          // dal sito si può scrivere il numero di un altro: i contatti già presenti non si sostituiscono
+          nome: existing.nome || nome?.trim() || null,
+          email: existing.email,
+          telefono: existing.telefono || (trimmedEmail && existing.email === trimmedEmail ? trimmedTelefono : null),
           // Mantieni lo sponsor originale ma aggiorna la campagna se nuova
           campagna: campagna?.trim() || existing.campagna,
           codiceReferral: codiceReferral?.trim() || existing.codiceReferral,

@@ -1,52 +1,11 @@
+import { puoOperare } from "@/lib/accesso";
 import { NextRequest, NextResponse } from "next/server";
+import { loadArticoli, globalForCatalog, type ArticoloDTO } from "@/lib/catalogo-articoli";
 import { isAdminAuthenticated } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { DEFAULT_SHOWLY_CONFIG, ShowlyConfig } from "@/lib/config";
 
-export interface ArticoloDTO {
-  id: string;
-  codice: string;
-  titolo: string;
-  categoria: string;
-  specifiche: string;
-  prezzo: string;
-  mostraPrezzo: boolean;
-  visibilita: "PUBBLICO" | "CASSAFORTE" | "NASCOSTO";
-  inEvidenza: boolean;
-  ordineVetrina: number;
-  fotoPrincipale: string;
-  fotoStillLife: string[];
-  posX: number;
-  posY: number;
-  zoom: number;
-  disponibile: boolean;
-}
-
-// Memoria condivisa di fallback per ambienti serverless read-only (es. demo Vercel)
-const globalForCatalog = globalThis as unknown as {
-  memoryCatalog?: ArticoloDTO[];
-};
-
-function getInitialSeedCatalog(): ArticoloDTO[] {
-  return DEFAULT_SHOWLY_CONFIG.catalog.items.map((item, idx) => ({
-    id: item.id,
-    codice: item.code || `AUR-${101 + idx}`,
-    titolo: item.title,
-    categoria: item.category,
-    specifiche: item.specs,
-    prezzo: item.price,
-    mostraPrezzo: item.showPriceOverride ?? true,
-    visibilita: item.visibilita || "PUBBLICO",
-    inEvidenza: Boolean(item.inEvidenza),
-    ordineVetrina: idx,
-    fotoPrincipale: item.imageUrl,
-    fotoStillLife: item.galleryImages || [],
-    posX: item.posX ?? 50,
-    posY: item.posY ?? 50,
-    zoom: item.zoom ?? 1,
-    disponibile: true,
-  }));
-}
+export type { ArticoloDTO };
 
 async function syncToShowcaseConfig(articoli: ArticoloDTO[]) {
   try {
@@ -130,88 +89,15 @@ async function syncToShowcaseConfig(articoli: ArticoloDTO[]) {
   }
 }
 
-export async function loadArticoli(): Promise<ArticoloDTO[]> {
-  try {
-    const rows = await prisma.prodottoCreazione.findMany({
-      orderBy: { ordineVetrina: "asc" },
-    });
-
-    if (rows.length === 0) {
-      const seed = getInitialSeedCatalog();
-      try {
-        for (const item of seed) {
-          await prisma.prodottoCreazione.create({
-            data: {
-              id: item.id,
-              codice: item.codice,
-              titolo: item.titolo,
-              categoria: item.categoria,
-              specifiche: item.specifiche,
-              prezzo: item.prezzo,
-              mostraPrezzo: item.mostraPrezzo,
-              visibilita: item.visibilita,
-              inEvidenza: item.inEvidenza,
-              ordineVetrina: item.ordineVetrina,
-              fotoPrincipale: item.fotoPrincipale,
-              fotoStillLife: JSON.stringify(item.fotoStillLife),
-              posX: item.posX,
-              posY: item.posY,
-              zoom: item.zoom,
-              disponibile: item.disponibile,
-            },
-          });
-        }
-      } catch {
-        // Se SQLite è in sola lettura su Vercel, usa memoryCatalog
-      }
-      globalForCatalog.memoryCatalog = seed;
-      return seed;
-    }
-
-    const mapped: ArticoloDTO[] = rows.map((r) => {
-      let gallery: string[] = [];
-      try {
-        gallery = JSON.parse(r.fotoStillLife || "[]");
-      } catch {
-        gallery = [];
-      }
-      return {
-        id: r.id,
-        codice: r.codice || "AUR-001",
-        titolo: r.titolo,
-        categoria: r.categoria,
-        specifiche: r.specifiche || "",
-        prezzo: r.prezzo || "€ 0",
-        mostraPrezzo: r.mostraPrezzo,
-        visibilita: (r.visibilita as "PUBBLICO" | "CASSAFORTE" | "NASCOSTO") || "PUBBLICO",
-        inEvidenza: r.inEvidenza,
-        ordineVetrina: r.ordineVetrina,
-        fotoPrincipale: r.fotoPrincipale,
-        fotoStillLife: gallery,
-        posX: r.posX ?? 50,
-        posY: r.posY ?? 50,
-        zoom: r.zoom ?? 1,
-        disponibile: r.disponibile,
-      };
-    });
-
-    globalForCatalog.memoryCatalog = mapped;
-    return mapped;
-  } catch {
-    if (!globalForCatalog.memoryCatalog) {
-      globalForCatalog.memoryCatalog = getInitialSeedCatalog();
-    }
-    return globalForCatalog.memoryCatalog;
-  }
-}
-
 export async function GET() {
-  const articoli = await loadArticoli();
+  const tutti = await loadArticoli();
+  // riservati e nascosti solo a chi ha fatto l'accesso
+  const articoli = (await puoOperare()) ? tutti : tutti.filter((a) => a.visibilita === "PUBBLICO");
   return NextResponse.json({ articoli });
 }
 
 export async function POST(req: NextRequest) {
-  if (!(await isAdminAuthenticated())) {
+  if (!(await puoOperare())) {
     return NextResponse.json({ error: "Non autorizzato" }, { status: 401 });
   }
   try {
@@ -298,7 +184,7 @@ export async function POST(req: NextRequest) {
 }
 
 export async function PUT(req: NextRequest) {
-  if (!(await isAdminAuthenticated())) {
+  if (!(await puoOperare())) {
     return NextResponse.json({ error: "Non autorizzato" }, { status: 401 });
   }
   try {
