@@ -9,7 +9,8 @@ function createPrismaClient(): PrismaClient {
 
   // Sulla demo (ramo cliente-demo, Vercel) c'e' prisma/demo.db con clienti, punti e buoni di prova:
   // si copia in una zona scrivibile e si usa quella. Senza demo.db o fuori da Vercel non cambia nulla.
-  if (process.env.VERCEL) {
+  // Vercel si riconosce anche dalla cartella di esecuzione: non sempre le sue variabili sono disponibili
+  if (process.env.VERCEL || process.cwd().startsWith("/var/task")) {
     const demoPath = path.join(process.cwd(), "prisma", "demo.db");
     if (fs.existsSync(demoPath)) {
       const tmpDbPath = path.join("/tmp", "showly.db");
