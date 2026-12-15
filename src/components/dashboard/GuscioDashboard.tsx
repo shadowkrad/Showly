@@ -19,7 +19,7 @@ import {
   Users,
   Gift,
   Award,
-  Megaphone,
+  Megaphone, Palette, Images,
 } from "lucide-react";
 import { TaaaacLogo, ShowlyModuleIcon } from "@/components/common/TaaaacLogo";
 import SidebarGruppi, { ElementoMenu } from "@/components/dashboard/SidebarGruppi";
@@ -187,6 +187,40 @@ export default function DashboardLayout({
                 </div>
                 <span className="text-[9px] px-1.5 py-0.5 rounded-md font-semibold bg-amber-500/20 text-amber-300">
                   Voucher
+                </span>
+              </Link>
+              <Link
+                href="/dashboard/grafica-carte"
+                onClick={() => setMobileOpen(false)}
+                className={`flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold transition-all ${
+                  isActive("/dashboard/grafica-carte")
+                    ? "bg-amber-500 text-slate-950 font-bold shadow-md shadow-amber-500/25"
+                    : "text-slate-300 hover:bg-slate-800 hover:text-white"
+                }`}
+              >
+                <div className="flex items-center gap-3 min-w-0">
+                  <Palette className="w-4 h-4 shrink-0 text-amber-400" />
+                  <span className="truncate">Grafica carte</span>
+                </div>
+                <span className="text-[9px] px-1.5 py-0.5 rounded-md font-semibold bg-amber-500/20 text-amber-300">
+                  Stile
+                </span>
+              </Link>
+              <Link
+                href="/dashboard/galleria-ai"
+                onClick={() => setMobileOpen(false)}
+                className={`flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold transition-all ${
+                  isActive("/dashboard/galleria-ai")
+                    ? "bg-amber-500 text-slate-950 font-bold shadow-md shadow-amber-500/25"
+                    : "text-slate-300 hover:bg-slate-800 hover:text-white"
+                }`}
+              >
+                <div className="flex items-center gap-3 min-w-0">
+                  <Images className="w-4 h-4 shrink-0 text-amber-400" />
+                  <span className="truncate">Galleria AI</span>
+                </div>
+                <span className="text-[9px] px-1.5 py-0.5 rounded-md font-semibold bg-amber-500/20 text-amber-300">
+                  AI
                 </span>
               </Link>
               <Link
