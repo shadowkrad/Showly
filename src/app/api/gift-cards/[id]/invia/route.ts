@@ -6,6 +6,7 @@ import { sendNotificationMail } from "@/lib/taaaac-mailer";
 import { appUrlDaRichiesta } from "@/lib/app-url";
 import { leggiBrandShowly } from "@/lib/brand-locale";
 import { templateEmailBuono } from "@/lib/buoni-invio";
+import { leggiScelteCarta } from "@/lib/carta/scelte-server";
 import { statoEffettivo } from "@/lib/buoni";
 import { eAmbienteDemo } from "@/lib/demo";
 
@@ -61,11 +62,14 @@ export async function POST(req: NextRequest, { params }: Ctx) {
 
   const imp = await leggiBrandShowly();
   const link = `${appUrlDaRichiesta(req)}/buono/${b.tokenPubblico}`;
+  // Con il nuovo stile scelto, l'email mostra il buono disegnato (immagine servita dal gestionale)
+  const immagineUrl = (await leggiScelteCarta()) ? `${link}/immagine` : null;
   const { subject, html } = templateEmailBuono({
     nomeSalone: imp.brandName,
     nomeDestinatario: nomeDest,
     buono: b,
     link,
+    immagineUrl,
     colore: imp.accentColor,
   });
   // Nella demo l'email non parte davvero (nessun invio a indirizzi reali): si simula e si registra
