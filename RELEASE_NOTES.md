@@ -4,6 +4,13 @@ Tutte le modifiche, funzionalità e correzioni apportate al modulo **Showly** se
 
 ---
 
+## Novità della Versione 1.3.2 (Patch)
+
+### 🎛️ «Grafica carte» e «Galleria AI» si attivano dalla console Taaaac
+- Le due voci sono ora un modulo vero e proprio, incluso nel canone: compaiono nel menu solo se il modulo è attivo per la tua attività.
+- Per chi le usa già, il modulo è stato attivato in automatico: non cambia nulla e non si perde niente.
+- In fondo al menu ora compare il numero di versione e il codice dell'aggiornamento, come negli altri gestionali.
+
 ## Novità della Versione 1.3.1 (Patch)
 
 ### 🎨 Nuova grafica per buoni, tessera e biglietti da visita
