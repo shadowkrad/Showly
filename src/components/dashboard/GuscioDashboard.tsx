@@ -317,6 +317,10 @@ export default function DashboardLayout({
 
             <div className="flex items-center justify-between px-1 text-[10px] text-slate-400/70 font-mono pt-1">
               <span>Showly · Taaaac</span>
+              <span>
+                v{process.env.NEXT_PUBLIC_APP_VERSION || "1.0.0"}
+                {process.env.NEXT_PUBLIC_GIT_COMMIT ? ` · ${process.env.NEXT_PUBLIC_GIT_COMMIT}` : ""}
+              </span>
             </div>
           </div>
         </aside>
