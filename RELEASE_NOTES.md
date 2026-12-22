@@ -10,7 +10,6 @@ Tutte le modifiche, funzionalità e correzioni apportate al modulo **Showly** se
 - **Avvisi Telegram allo staff**: nuove prenotazioni in camerino e buoni/premi usati in cassa. Nelle Impostazioni, sezione Telegram, scegli quali ricevere.
 - **Riepilogo compleanni su Telegram**: ogni giorno, all'orario di apertura (rispettando ferie, festività e aperture speciali), arriva l'elenco dei clienti che compiono gli anni oggi o nei prossimi 7 giorni.
 - **Festività da configurare**: quando sta arrivando una festività (entro 7 giorni) e non hai ancora scelto se restare aperto o chiuso, arriva un avviso su Telegram, una volta sola per festività. Nelle Impostazioni, sezione Telegram, c'è l'interruttore per sceglierlo.
-- **Metti in pausa le prenotazioni**: dal Camerino puoi indicare un giorno o una fascia oraria in cui i clienti non possono prenotare un capo.
 
 ---
 

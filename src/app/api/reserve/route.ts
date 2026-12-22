@@ -30,16 +30,6 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    // Pausa delle prenotazioni decisa dal titolare
-    const { bloccoAttivoAdesso } = await import("@/lib/blocchi-orario");
-    const blocco = await bloccoAttivoAdesso();
-    if (blocco) {
-      return NextResponse.json(
-        { error: `In questo momento non accettiamo prenotazioni${blocco.oraFine ? ` (fino alle ${blocco.oraFine})` : ""}. Riprova più tardi.` },
-        { status: 409 }
-      );
-    }
-
     const now = new Date();
     const in24h = new Date(now.getTime() + 24 * 60 * 60 * 1000);
 
