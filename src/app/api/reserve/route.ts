@@ -45,6 +45,22 @@ export async function POST(req: NextRequest) {
       },
     });
 
+    // Avviso allo staff su Telegram (1.3.3)
+    const { notifyStaffEvento } = await import("@/lib/telegram-staff");
+    notifyStaffEvento({
+      tipo: "prenotazioni",
+      icona: "👗",
+      titolo: "NUOVA PRENOTAZIONE IN CAMERINO",
+      righe: [
+        { icona: "👤", etichetta: "Cliente", valore: prenotazione.nomeCliente },
+        { icona: "📞", etichetta: "WhatsApp", valore: prenotazione.whatsapp },
+        { icona: "🏷️", etichetta: "Capo", valore: prenotazione.titoloPezzo },
+        { icona: "📐", etichetta: "Taglia / dettagli", valore: prenotazione.specifica },
+        { icona: "📝", etichetta: "Note", valore: prenotazione.note },
+        { icona: "⏳", etichetta: "Tenuto fino a", valore: in24h.toLocaleString("it-IT", { timeZone: "Europe/Rome", weekday: "short", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" }) },
+      ],
+    }).catch(() => null);
+
     return NextResponse.json({ success: true, prenotazione });
   } catch (err: any) {
     return NextResponse.json({ error: err.message }, { status: 500 });
