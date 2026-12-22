@@ -4,6 +4,15 @@ Tutte le modifiche, funzionalità e correzioni apportate al modulo **Showly** se
 
 ---
 
+## Novità della Versione 1.3.3 (Patch)
+
+### ✈️ Avvisi Telegram
+- **Avvisi Telegram allo staff**: nuove prenotazioni in camerino e buoni/premi usati in cassa. Nelle Impostazioni, sezione Telegram, scegli quali ricevere.
+- **Riepilogo compleanni su Telegram**: ogni giorno, all'orario di apertura (rispettando ferie, festività e aperture speciali), arriva l'elenco dei clienti che compiono gli anni oggi o nei prossimi 7 giorni.
+- **Festività da configurare**: quando sta arrivando una festività (entro 7 giorni) e non hai ancora scelto se restare aperto o chiuso, arriva un avviso su Telegram, una volta sola per festività. Nelle Impostazioni, sezione Telegram, c'è l'interruttore per sceglierlo.
+
+---
+
 ## Novità della Versione 1.3.2 (Patch)
 
 ### 🎛️ «Grafica carte» e «Galleria AI» si attivano dalla console Taaaac
