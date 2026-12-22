@@ -1,7 +1,6 @@
 "use client";
 
 import { numeroPerWhatsApp } from "@/lib/phone";
-import BlocchiOrario from "@/components/dashboard/BlocchiOrario";
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import BannerPreavvisoFestivita from "@/components/dashboard/BannerPreavvisoFestivita";
@@ -116,10 +115,6 @@ export default function DashboardOverviewPage() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <BlocchiOrario
-            etichetta="Metti in pausa le prenotazioni"
-            spiegazione="Nel periodo indicato i clienti non potranno prenotare un capo in camerino."
-          />
           <Link
             href="/dashboard/catalogo"
             className="inline-flex items-center gap-1.5 px-3.5 py-2.5 bg-slate-900 hover:bg-slate-800 text-amber-400 font-bold text-xs rounded-xl shadow-xs transition-all"
