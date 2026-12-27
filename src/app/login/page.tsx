@@ -21,6 +21,15 @@ import {
 import { startAuthentication, browserSupportsWebAuthn } from "@simplewebauthn/browser";
 import { ShowlyModuleIcon } from "@/components/common/TaaaacLogo";
 
+/** Dopo l'accesso si torna alla pagina che si voleva aprire (es. il link nell'email), solo se è dentro l'area riservata. */
+function destinazioneDopoLogin(predefinita: string): string {
+  try {
+    const c = new URLSearchParams(window.location.search).get("callbackUrl") || "";
+    if (/^\/dashboard(\/|$)/.test(c) && !c.includes("//") && !c.includes("\\")) return c;
+  } catch {}
+  return predefinita;
+}
+
 export default function LoginPage() {
   const router = useRouter();
 
@@ -94,7 +103,7 @@ export default function LoginPage() {
         throw new Error(err.error || "Verifica biometrica non riuscita.");
       }
 
-      router.push("/dashboard");
+      router.push(destinazioneDopoLogin("/dashboard"));
       router.refresh();
     } catch (err: any) {
       console.error("Biometric login error:", err);
@@ -121,7 +130,7 @@ export default function LoginPage() {
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Errore durante l'accesso demo");
 
-      router.push("/dashboard");
+      router.push(destinazioneDopoLogin("/dashboard"));
     } catch (err: any) {
       setErrorMsg(err.message || "Errore accesso demo");
     } finally {
@@ -171,7 +180,7 @@ export default function LoginPage() {
         return;
       }
 
-      router.push("/dashboard");
+      router.push(destinazioneDopoLogin("/dashboard"));
     } catch (err: any) {
       setErrorMsg(err.message || "Si è verificato un errore durante l'accesso.");
     } finally {
