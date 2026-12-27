@@ -12,7 +12,8 @@ export default async function DashboardLayout({ children }: { children: React.Re
   const titolare = await isAdminAuthenticated();
   const collaboratore = titolare ? null : await collaboratoreCorrente();
   if (!titolare && !collaboratore) {
-    redirect("/login");
+    const dove = (await intestazioni()).get("x-pathname") || "";
+    redirect(dove.startsWith("/dashboard") ? `/login?callbackUrl=${encodeURIComponent(dove)}` : "/login");
   }
   const percorso = (await intestazioni()).get("x-pathname") || "";
   if (collaboratore && percorso && !paginaDelCollaboratore(percorso)) {
