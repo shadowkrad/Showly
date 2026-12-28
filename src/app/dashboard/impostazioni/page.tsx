@@ -37,6 +37,7 @@ import CatalogGrid from "@/components/CatalogGrid";
 import AtelierSection from "@/components/AtelierSection";
 import Footer from "@/components/Footer";
 import FloatingWhatsAppWidget from "@/components/FloatingWhatsAppWidget";
+import EmailSettingsCard from "@/components/dashboard/EmailSettingsCard";
 import TelegramHubCard, { TelegramHubData } from "@/components/dashboard/TelegramHubCard";
 import FidelitySettingsPanel, { FidelitySettingsData } from "@/components/dashboard/FidelitySettingsPanel";
 import CollaboratoriCard from "@/components/dashboard/CollaboratoriCard";
@@ -164,11 +165,11 @@ export default function ShowlyImpostazioniPage() {
   const gruppi = costruisciGruppi();
   const [activeGroup, setActiveGroup] = useState<string>("attivita");
   const gruppoAttivo = gruppi.find((g) => g.id === activeGroup) || gruppi[0];
-  const inGruppo = (t: SettingsTab) => gruppoAttivo.tabs.includes(t);
-  const titoloSezione = (t: SettingsTab) =>
-    gruppoAttivo.tabs.length > 1 ? (
-      <h2 className="text-base font-semibold text-slate-900 pt-2">{TABS.find((x) => x.id === t)?.label}</h2>
-    ) : null;
+  // dentro un gruppo si vede una sezione alla volta: scegli con i tasti in alto
+  const [sezioneScelta, setSezioneScelta] = useState<string>("");
+  const sezioneAttiva = gruppoAttivo.tabs.includes(sezioneScelta as SettingsTab) ? sezioneScelta : gruppoAttivo.tabs[0];
+  const inGruppo = (t: SettingsTab) => sezioneAttiva === t;
+  const titoloSezione = (_t: SettingsTab) => null;
   const [studioSubTab, setStudioSubTab] = useState<StudioSubTab>("hero");
   const [simulatorMode, setSimulatorMode] = useState<"mobile" | "desktop">("mobile");
   const [config, setConfig] = useState<ShowlyConfig>(DEFAULT_SHOWLY_CONFIG);
@@ -410,7 +411,7 @@ export default function ShowlyImpostazioniPage() {
         </button>
       </div>
 
-      <div className="lg:hidden fixed bottom-0 inset-x-0 z-40 p-3 bg-white/95 border-t border-slate-200">
+      <div className="lg:hidden fixed inset-x-0 bottom-[calc(4.25rem+env(safe-area-inset-bottom))] md:bottom-0 z-[45] p-3 bg-white/95 border-t border-slate-200">
         <button
           onClick={handleSave}
           disabled={saving}
@@ -537,7 +538,26 @@ export default function ShowlyImpostazioniPage() {
         </aside>
 
         {/* COLONNA DESTRA: PANNELLO CONTENUTI */}
-        <main className="lg:col-span-8 xl:col-span-9 space-y-6">
+        <main className="lg:col-span-8 xl:col-span-9 space-y-4 sm:space-y-6 min-w-0">
+          {gruppoAttivo.tabs.length > 1 && (
+            <div className="grid grid-flow-col auto-cols-fr gap-1.5 sm:gap-2">
+              {gruppoAttivo.tabs.map((t) => {
+                const on = sezioneAttiva === t;
+                return (
+                  <button
+                    key={t}
+                    type="button"
+                    onClick={() => setSezioneScelta(t)}
+                    className={`h-11 px-1 rounded-xl border text-xs sm:text-sm font-semibold min-w-0 truncate cursor-pointer ${
+                      on ? "bg-slate-900 text-white border-slate-900" : "bg-white text-slate-700 border-slate-200"
+                    }`}
+                  >
+                    {TABS.find((x) => x.id === t)?.shortLabel}
+                  </button>
+                );
+              })}
+            </div>
+          )}
           {/* Header contestuale scheda attiva */}
           {gruppoAttivo && (
             <div className="bg-white border border-slate-200/90 rounded-2xl p-4 sm:p-5 shadow-xs flex items-center justify-between">
@@ -1116,93 +1136,8 @@ export default function ShowlyImpostazioniPage() {
           {/* TAB 4: EMAIL & NOTIFICHE */}
           {inGruppo("email") && titoloSezione("email")}
           {inGruppo("email") && (
-            <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-xs space-y-4">
-              <div className="flex items-center justify-between pb-3 border-b border-slate-100">
-                <div className="flex items-center gap-2.5">
-                  <Mail className="w-4 h-4 text-amber-600" />
-                  <h2 className="text-sm font-bold text-slate-900">
-                    Canale Notifiche Email Camerino 24h
-                  </h2>
-                </div>
-                <span className="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-200">
-                  Taaaac Engine
-                </span>
-              </div>
-
-              <p className="text-xs text-slate-600 leading-relaxed">
-                Le conferme di blocco &ldquo;Metti da Parte 24h&rdquo; ai clienti e gli avvisi di nuove richieste in bottega vengono inviati tramite i server certificati Taaaac con conformità SPF e DMARC garantita.
-              </p>
-
-              <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 space-y-2 text-xs">
-                <div className="flex justify-between items-center text-slate-500">
-                  <span>Casella Mittente Sito:</span>
-                  <span className="font-mono text-amber-700 font-semibold">
-                    noreply@showly.taaaac.eu
-                  </span>
-                </div>
-                <div className="flex justify-between items-center text-slate-500">
-                  <span>Stato Consegna:</span>
-                  <span className="text-emerald-700 font-semibold flex items-center gap-1">
-                    <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" /> Attivo &amp; Certificato
-                  </span>
-                </div>
-              </div>
-
-              <div className="pt-1 space-y-2">
-                <label className="text-[11px] font-bold text-slate-600 uppercase tracking-wider block">
-                  Invia email di prova prenotazione
-                </label>
-                <div className="flex gap-2">
-                  <input
-                    type="email"
-                    placeholder="atelier@esempio.com"
-                    value={testEmail}
-                    onChange={(e) => setTestEmail(e.target.value)}
-                    className="flex-1 bg-white border border-slate-300 rounded-xl px-3 py-1.5 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500"
-                  />
-                  <button
-                    type="button"
-                    onClick={handleTestEmail}
-                    disabled={testingEmail || !testEmail}
-                    className="px-3.5 py-1.5 bg-amber-500 hover:bg-amber-600 text-slate-950 rounded-xl text-xs font-bold transition disabled:opacity-50 flex items-center gap-1 cursor-pointer"
-                  >
-                    {testingEmail ? (
-                      "Invio..."
-                    ) : (
-                      <>
-                        <Send className="w-3 h-3" /> Test
-                      </>
-                    )}
-                  </button>
-                </div>
-
-                {emailResult && (
-                  <div
-                    className={`p-2.5 rounded-xl text-[11px] font-medium flex items-center gap-1.5 ${
-                      emailResult.ok
-                        ? "bg-emerald-50 text-emerald-800 border border-emerald-200"
-                        : "bg-rose-50 text-rose-800 border border-rose-200"
-                    }`}
-                  >
-                    <CheckCircle2 className="w-3.5 h-3.5 shrink-0 text-emerald-600" />
-                    <span>{emailResult.message}</span>
-                  </div>
-                )}
-              </div>
-
-              <div className="pt-2 border-t border-slate-100 flex items-center justify-between text-xs">
-                <span className="text-slate-500">
-                  Vuoi personalizzare dominio mittente o casella?
-                </span>
-                <a
-                  href="https://taaaac.eu/portal#domain"
-                  target="_blank"
-                  rel="noreferrer"
-                  className="text-amber-700 hover:text-amber-900 underline font-bold inline-flex items-center gap-1"
-                >
-                  Portale Taaaac <ExternalLink className="w-3 h-3" />
-                </a>
-              </div>
+            <div className="space-y-4">
+              <EmailSettingsCard />
             </div>
           )}
 
