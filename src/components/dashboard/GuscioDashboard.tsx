@@ -51,27 +51,27 @@ export default function DashboardLayout({
   const baseNavLinks = [
     {
       href: "/dashboard",
-      label: "Camerino 24h & KPI",
+      label: "Panoramica",
       icon: LayoutDashboard,
     },
     {
       href: "/dashboard/catalogo",
-      label: "Archivio Articoli & Foto",
+      label: "Articoli e foto",
       icon: Package,
     },
     {
       href: "/dashboard/cassaforte",
-      label: "Cassaforte Privata VIP",
+      label: "Cassaforte VIP",
       icon: Lock,
     },
     {
       href: "/dashboard/clienti",
-      label: "Clienti & Newsletter",
+      label: "Clienti",
       icon: Users,
     },
     {
       href: "/dashboard/studio",
-      label: "Live Showcase Studio",
+      label: "Vetrina online",
       icon: Sliders,
     },
   ];
@@ -94,16 +94,23 @@ export default function DashboardLayout({
     return pathname.startsWith(href);
   };
 
+  const vociBarraBassa = [
+    { href: "/dashboard", label: "Panoramica", icon: "🏠" },
+    { href: "/dashboard/catalogo", label: "Articoli", icon: "💎" },
+    { href: "/dashboard/cassaforte", label: "Cassaforte", icon: "🔒" },
+    { href: "/dashboard/clienti", label: "Clienti", icon: "👥" },
+  ];
+
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900 flex flex-col">
       {/* Mobile Top Bar */}
-      <div className="md:hidden flex items-center justify-between px-4 py-2.5 pt-[max(0.625rem,env(safe-area-inset-top))] bg-slate-900 text-white border-b border-slate-800 sticky top-0 z-40">
+      <div className="lg:hidden flex items-center justify-between px-4 py-2.5 pt-[max(0.625rem,env(safe-area-inset-top))] bg-slate-900 text-white border-b border-slate-800 sticky top-0 z-40">
         <Link href="/dashboard" className="flex items-center gap-2 min-w-0">
           <TaaaacLogo iconSize={20} textSize="text-base" showBadge={true} badgeText="Showly" />
         </Link>
         <button
           onClick={() => setMobileOpen(!mobileOpen)}
-          className="p-2 rounded-lg text-slate-300 hover:bg-slate-800 cursor-pointer"
+          className="hidden md:flex min-w-[44px] min-h-[44px] items-center justify-center rounded-lg text-slate-300 hover:bg-slate-800 cursor-pointer"
           aria-label="Menu"
         >
           {mobileOpen ? "✕" : "☰"}
@@ -113,16 +120,16 @@ export default function DashboardLayout({
       {/* Drawer Overlay Mobile */}
       {mobileOpen && (
         <div
-          className="md:hidden fixed inset-0 bg-slate-950/60 z-40 backdrop-blur-xs"
+          className="lg:hidden fixed inset-0 bg-slate-950/60 z-[46] backdrop-blur-xs"
           onClick={() => setMobileOpen(false)}
         />
       )}
 
-      <div className="flex-1 flex flex-col md:flex-row">
+      <div className="flex-1 flex flex-col lg:flex-row">
         {/* SIDEBAR UNIFICATA TAAAAC */}
         <aside
-          className={`fixed inset-y-0 left-0 z-50 w-64 bg-slate-900 text-slate-100 border-r border-slate-800 flex flex-col h-[100dvh] max-h-[100dvh] transition-transform duration-200 ease-in-out ${
-            mobileOpen ? "translate-x-0" : "-translate-x-full md:translate-x-0"
+          className={`fixed inset-y-0 left-0 z-50 w-64 max-w-[85vw] bg-slate-900 text-slate-100 border-r border-slate-800 flex flex-col h-[100dvh] max-h-[100dvh] transition-transform duration-200 ease-in-out ${
+            mobileOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"
           }`}
         >
           {/* Brand Header */}
@@ -132,7 +139,7 @@ export default function DashboardLayout({
             </Link>
             <button
               onClick={() => setMobileOpen(false)}
-              className="md:hidden text-slate-400 hover:text-white p-1 rounded-lg"
+              className="lg:hidden text-slate-400 hover:text-white p-1 rounded-lg"
             >
               ✕
             </button>
@@ -167,7 +174,7 @@ export default function DashboardLayout({
             {/* Sezione Moduli Add-On Taaaac */}
             <div className="pt-4 pb-1">
               <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400 px-3 pb-1 flex items-center justify-between">
-                <span>Moduli Attivi</span>
+                <span>Promozione e clienti</span>
                 <span className="text-amber-400 font-extrabold text-[9px] bg-amber-500/10 px-1.5 py-0.5 rounded-full border border-amber-500/30">
                   ⚡ Taaaac
                 </span>
@@ -183,7 +190,7 @@ export default function DashboardLayout({
               >
                 <div className="flex items-center gap-3 min-w-0">
                   <Gift className="w-4 h-4 shrink-0 text-amber-400" />
-                  <span className="truncate">Buoni Regalo</span>
+                  <span className="truncate">Buoni</span>
                 </div>
                 <span className="text-[9px] px-1.5 py-0.5 rounded-md font-semibold bg-amber-500/20 text-amber-300">
                   Voucher
@@ -200,7 +207,7 @@ export default function DashboardLayout({
               >
                 <div className="flex items-center gap-3 min-w-0">
                   <Palette className="w-4 h-4 shrink-0 text-amber-400" />
-                  <span className="truncate">Grafica carte</span>
+                  <span className="truncate">Grafica carte e buoni</span>
                 </div>
                 <span className="text-[9px] px-1.5 py-0.5 rounded-md font-semibold bg-amber-500/20 text-amber-300">
                   Stile
@@ -217,7 +224,7 @@ export default function DashboardLayout({
               >
                 <div className="flex items-center gap-3 min-w-0">
                   <Images className="w-4 h-4 shrink-0 text-amber-400" />
-                  <span className="truncate">Galleria AI</span>
+                  <span className="truncate">Foto AI</span>
                 </div>
                 <span className="text-[9px] px-1.5 py-0.5 rounded-md font-semibold bg-amber-500/20 text-amber-300">
                   AI
@@ -234,7 +241,7 @@ export default function DashboardLayout({
               >
                 <div className="flex items-center gap-3 min-w-0">
                   <Award className="w-4 h-4 shrink-0 text-amber-400" />
-                  <span className="truncate">Raccolta Punti</span>
+                  <span className="truncate">Fedeltà e punti</span>
                 </div>
                 <span className="text-[9px] px-1.5 py-0.5 rounded-md font-semibold bg-amber-500/20 text-amber-300">
                   Fidelity
@@ -251,7 +258,7 @@ export default function DashboardLayout({
               >
                 <div className="flex items-center gap-3 min-w-0">
                   <Megaphone className="w-4 h-4 shrink-0 text-amber-400" />
-                  <span className="truncate">Marketing &amp; AI</span>
+                  <span className="truncate">Promozioni</span>
                 </div>
                 <span className="text-[9px] px-1.5 py-0.5 rounded-md font-semibold bg-amber-500/20 text-amber-300">
                   Promo
@@ -302,7 +309,7 @@ export default function DashboardLayout({
             >
               <span className="flex items-center gap-2">
                 <ExternalLink className="w-3.5 h-3.5 text-amber-400" />
-                Vedi Vetrina Pubblica
+                Sito vetrina
               </span>
               <ChevronRight className="w-3.5 h-3.5" />
             </Link>
@@ -326,14 +333,41 @@ export default function DashboardLayout({
         </aside>
 
         {/* CONTENUTO PRINCIPALE */}
-        <div className="flex-1 flex flex-col min-w-0 md:pl-64">
-          <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto">
+        <div className="flex-1 flex flex-col min-w-0 lg:pl-64">
+          <main className="flex-1 p-3 pb-24 md:pb-6 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto min-w-0">
             {children}
           </main>
         </div>
       </div>
 
-
+      {/* Barra in basso (solo telefono): le cose di ogni giorno + il menu completo */}
+      <nav
+        className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur border-t border-slate-200 grid pb-[env(safe-area-inset-bottom)]"
+        style={{ gridTemplateColumns: `repeat(${vociBarraBassa.length + 1}, minmax(0, 1fr))` }}
+        aria-label="Navigazione principale"
+      >
+        {vociBarraBassa.map((v) => {
+          const attiva = isActive(v.href);
+          return (
+            <Link
+              key={v.href}
+              href={v.href}
+              className={`flex flex-col items-center justify-center gap-0.5 min-h-[56px] text-[11px] font-semibold ${attiva ? "text-indigo-600" : "text-slate-500"}`}
+            >
+              <span className="text-xl leading-none">{v.icon}</span>
+              <span>{v.label}</span>
+            </Link>
+          );
+        })}
+        <button
+          type="button"
+          onClick={() => setMobileOpen(true)}
+          className="flex flex-col items-center justify-center gap-0.5 min-h-[56px] text-[11px] font-semibold text-slate-500 cursor-pointer"
+        >
+          <span className="text-xl leading-none">☰</span>
+          <span>Altro</span>
+        </button>
+      </nav>
     </div>
   );
 }
