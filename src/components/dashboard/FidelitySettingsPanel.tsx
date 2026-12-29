@@ -116,7 +116,7 @@ export default function FidelitySettingsPanel({ data, onChange }: { data: Fideli
                 <h3 className="text-lg font-bold text-neutral-900 dark:text-white">Taaaac Fidelity & Club Clienti Atelier</h3>
               </div>
               <p className="text-sm text-neutral-500 dark:text-neutral-400 mt-1">
-                Fidelizza collezionisti e acquirenti delle tue creazioni d&apos;autore. I clienti ricevono anteprime esclusive e saldo punti direttamente su Telegram o WhatsApp.
+                Fidelizza collezionisti e acquirenti delle tue creazioni d&apos;autore. Ogni cliente ha la sua tessera digitale con il saldo punti sempre consultabile.
               </p>
             </div>
           </div>
