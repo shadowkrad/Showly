@@ -4,6 +4,7 @@ import { useState, useEffect, useRef } from "react";
 import {
   Settings,
   Store,
+  Clock,
   Gem,
   Globe,
   Mail,
@@ -37,6 +38,7 @@ import CatalogGrid from "@/components/CatalogGrid";
 import AtelierSection from "@/components/AtelierSection";
 import Footer from "@/components/Footer";
 import FloatingWhatsAppWidget from "@/components/FloatingWhatsAppWidget";
+import OrariFestivita from "@/components/dashboard/OrariFestivita";
 import EmailSettingsCard from "@/components/dashboard/EmailSettingsCard";
 import TelegramHubCard, { TelegramHubData } from "@/components/dashboard/TelegramHubCard";
 import FidelitySettingsPanel, { FidelitySettingsData } from "@/components/dashboard/FidelitySettingsPanel";
@@ -44,7 +46,7 @@ import CollaboratoriCard from "@/components/dashboard/CollaboratoriCard";
 import RegisteredDevicesCard from "@/components/dashboard/RegisteredDevicesCard";
 import EditorCartaGrafica from "@/components/carta-grafica/EditorCartaGrafica";
 
-type SettingsTab = "bottega" | "camerino" | "dominio" | "email" | "telegram" | "fidelity" | "dispositivi" | "aspetto" | "carta-grafica";
+type SettingsTab = "bottega" | "orari" | "camerino" | "dominio" | "email" | "telegram" | "fidelity" | "dispositivi" | "aspetto" | "carta-grafica";
 type StudioSubTab = "hero" | "showgallery" | "catalogo" | "atelier";
 
 interface TabItem {
@@ -80,6 +82,14 @@ const TABS: TabItem[] = [
     iconComponent: Globe,
     shortDescription: "Vetrina online e DNS",
     description: "Indirizzo vetrina pubblica, certificato Let's Encrypt e puntamenti DNS",
+  },
+  {
+    id: "orari",
+    label: "Orari e festività",
+    shortLabel: "Orari",
+    iconComponent: Clock,
+    shortDescription: "Orari, ferie e date speciali",
+    description: "Quando la bottega è aperta, le ferie e le date speciali",
   },
   {
     id: "email",
@@ -141,7 +151,7 @@ interface GruppoImpostazioni {
 }
 
 const GRUPPI_BASE: { id: string; label: string; shortDescription: string; tabs: SettingsTab[] }[] = [
-  { id: "attivita", label: "Bottega", shortDescription: "Dati atelier, camerino 24h e listini", tabs: ["bottega", "camerino"] },
+  { id: "attivita", label: "Bottega", shortDescription: "Dati atelier, camerino 24h, orari e festività", tabs: ["bottega", "camerino", "orari"] },
   { id: "notifiche", label: "Notifiche", shortDescription: "Email e Telegram", tabs: ["email", "telegram"] },
   { id: "fidelity", label: "Fidelity e buoni", shortDescription: "Club punti e biglietti", tabs: ["fidelity", "carta-grafica"] },
   { id: "aspetto", label: "Aspetto e dominio", shortDescription: "Vetrina, foto e indirizzo", tabs: ["aspetto", "dominio"] },
@@ -391,7 +401,7 @@ export default function ShowlyImpostazioniPage() {
           </p>
         </div>
 
-        {!["aspetto", "dispositivi", "carta-grafica"].includes(sezioneAttiva) && (
+        {!["aspetto", "dispositivi", "carta-grafica", "orari"].includes(sezioneAttiva) && (
         <button
           onClick={handleSave}
           disabled={saving}
@@ -412,7 +422,7 @@ export default function ShowlyImpostazioniPage() {
         )}
       </div>
 
-      {!["aspetto", "dispositivi", "carta-grafica"].includes(sezioneAttiva) && (
+      {!["aspetto", "dispositivi", "carta-grafica", "orari"].includes(sezioneAttiva) && (
       <div className="lg:hidden fixed inset-x-0 bottom-[calc(4.25rem+env(safe-area-inset-bottom))] md:bottom-0 z-[45] p-3 bg-white/95 border-t border-slate-200">
         <button
           onClick={handleSave}
@@ -1120,6 +1130,8 @@ export default function ShowlyImpostazioniPage() {
           )}
 
           {/* TAB 4: EMAIL & NOTIFICHE */}
+          {inGruppo("orari") && <OrariFestivita incorporata />}
+
           {inGruppo("email") && titoloSezione("email")}
           {inGruppo("email") && (
             <div className="space-y-4">
