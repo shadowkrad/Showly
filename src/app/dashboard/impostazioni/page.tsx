@@ -370,7 +370,6 @@ export default function ShowlyImpostazioniPage() {
     }
   };
 
-  const ActiveIcon = gruppoAttivo.iconComponent || Store;
   const business = config.business || DEFAULT_SHOWLY_CONFIG.business!;
 
   return (
@@ -562,23 +561,6 @@ export default function ShowlyImpostazioniPage() {
               })}
             </div>
           )}
-          {/* Header contestuale scheda attiva */}
-          {gruppoAttivo && (
-            <div className="bg-white border border-slate-200/90 rounded-2xl p-4 sm:p-5 shadow-xs flex items-center justify-between">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-amber-50 text-amber-700 border border-amber-200 flex items-center justify-center shrink-0">
-                  <ActiveIcon className="w-5 h-5" />
-                </div>
-                <div>
-                  <h2 className="text-base sm:text-lg font-black text-slate-900">
-                    {gruppoAttivo.label}
-                  </h2>
-                  <p className="text-xs text-slate-500 mt-0.5">{gruppoAttivo.shortDescription}</p>
-                </div>
-              </div>
-            </div>
-          )}
-
           {/* TAB 1: BOTTEGA & VETRINA */}
           {inGruppo("bottega") && titoloSezione("bottega")}
           {inGruppo("bottega") && (
