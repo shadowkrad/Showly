@@ -392,6 +392,7 @@ export default function ShowlyImpostazioniPage() {
           </p>
         </div>
 
+        {!["aspetto", "dispositivi", "carta-grafica"].includes(sezioneAttiva) && (
         <button
           onClick={handleSave}
           disabled={saving}
@@ -409,8 +410,10 @@ export default function ShowlyImpostazioniPage() {
             </>
           )}
         </button>
+        )}
       </div>
 
+      {!["aspetto", "dispositivi", "carta-grafica"].includes(sezioneAttiva) && (
       <div className="lg:hidden fixed inset-x-0 bottom-[calc(4.25rem+env(safe-area-inset-bottom))] md:bottom-0 z-[45] p-3 bg-white/95 border-t border-slate-200">
         <button
           onClick={handleSave}
@@ -420,6 +423,7 @@ export default function ShowlyImpostazioniPage() {
           {saving ? "Salvataggio..." : "Salva modifiche"}
         </button>
       </div>
+      )}
 
       {/* Feedback Alert */}
       {feedback && (
