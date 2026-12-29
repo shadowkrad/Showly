@@ -611,8 +611,74 @@ export default function ClientiNewsletterDashboardPage() {
             </div>
           </div>
 
+          {/* Elenco a schede (telefono e tablet) */}
+          <div className="lg:hidden space-y-3">
+            {clienti.length === 0 ? (
+              <div className="bg-white border border-slate-200 rounded-2xl p-6 text-center text-sm text-slate-400">
+                Nessun contatto trovato con i filtri correnti.
+              </div>
+            ) : (
+              clienti.map((c) => (
+                <div key={c.id} className="bg-white border border-slate-200 rounded-2xl p-4 shadow-xs space-y-3">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      <Link href={`/dashboard/clienti/${c.id}`} className="font-bold text-slate-900 break-words">
+                        {c.nome || "Ospite Vetrina"}
+                      </Link>
+                      {c.note && <div className="text-xs text-slate-400 mt-0.5 break-words">{c.note}</div>}
+                    </div>
+                    <div className="shrink-0 flex flex-col items-end gap-1">
+                      {getStatoBadge(c.stato)}
+                      <span className="inline-flex px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-50 text-amber-800 border border-amber-200">
+                        {c.loyaltyPoints ?? 0} pt
+                      </span>
+                    </div>
+                  </div>
+                  <div className="text-xs text-slate-600 space-y-1 break-words">
+                    {c.email && <a href={`mailto:${c.email}`} className="block underline-offset-2 hover:underline">{c.email}</a>}
+                    {c.telefono && (
+                      <a href={`https://wa.me/${numeroPerWhatsApp(c.telefono)}`} target="_blank" rel="noopener noreferrer" className="block text-emerald-700 font-medium">
+                        {c.telefono}
+                      </a>
+                    )}
+                    <div className="text-slate-400">Provenienza: {c.sponsor || "Diretto"}</div>
+                  </div>
+                  <div className="grid grid-cols-[1fr_auto_auto_auto] gap-2">
+                    <Link
+                      href={`/dashboard/clienti/${c.id}`}
+                      className="min-h-[44px] rounded-xl bg-slate-900 text-white text-sm font-bold flex items-center justify-center"
+                    >
+                      Apri scheda cliente
+                    </Link>
+                    <Link
+                      href={`/dashboard/cassaforte?nome=${encodeURIComponent(c.nome || "")}&tel=${encodeURIComponent(c.telefono || "")}`}
+                      className="min-h-[44px] min-w-[44px] rounded-xl border border-slate-200 text-slate-600 flex items-center justify-center"
+                      title="Invito privato Cassaforte"
+                    >
+                      <Lock className="w-4 h-4" />
+                    </Link>
+                    <button
+                      onClick={() => handleOpenEditCliente(c)}
+                      className="min-h-[44px] min-w-[44px] rounded-xl border border-slate-200 text-slate-600 flex items-center justify-center"
+                      title="Modifica contatto"
+                    >
+                      <Edit2 className="w-4 h-4" />
+                    </button>
+                    <button
+                      onClick={() => handleDeleteCliente(c.id)}
+                      className="min-h-[44px] min-w-[44px] rounded-xl border border-slate-200 text-rose-600 flex items-center justify-center"
+                      title="Rimuovi contatto"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  </div>
+                </div>
+              ))
+            )}
+          </div>
+
           {/* Tabella Clienti */}
-          <div className="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-xs">
+          <div className="bg-white border border-slate-200 rounded-2xl overflow-hidden hidden lg:block shadow-xs">
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs sm:text-sm">
                 <thead className="bg-slate-50/80 border-b border-slate-200 text-slate-500 font-semibold text-[11px]">
