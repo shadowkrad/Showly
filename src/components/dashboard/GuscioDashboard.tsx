@@ -281,7 +281,7 @@ export default function DashboardLayout({
                 }`}
               >
                 <Clock className="w-4 h-4 shrink-0" />
-                <span>Orari &amp; Festività</span>
+                <span>Orari e festività</span>
               </Link>
               <Link
                 href="/dashboard/impostazioni"
