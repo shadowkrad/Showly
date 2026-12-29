@@ -385,10 +385,10 @@ export default function ClientiNewsletterDashboardPage() {
             </div>
             <div>
               <h1 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
-                Registro Clienti & Newsletter
+                Clienti
               </h1>
               <p className="text-xs sm:text-sm text-slate-500">
-                Monitora i lead e i clienti acquisiti, misura il rendimento delle singole sponsorizzazioni e gestisci le newsletter dell&apos;Atelier.
+                I tuoi contatti, da dove arrivano e le newsletter che hai inviato.
               </p>
             </div>
           </div>
@@ -400,7 +400,7 @@ export default function ClientiNewsletterDashboardPage() {
             className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-medium transition-all shadow-xs cursor-pointer"
           >
             <Download className="w-4 h-4 text-slate-500" />
-            <span>Esporta CSV</span>
+            <span>Scarica elenco</span>
           </button>
 
           <button
@@ -408,7 +408,7 @@ export default function ClientiNewsletterDashboardPage() {
             className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-amber-500/30 bg-amber-500/10 hover:bg-amber-500/20 text-amber-800 text-xs sm:text-sm font-semibold transition-all shadow-xs cursor-pointer"
           >
             <Send className="w-4 h-4 text-amber-600" />
-            <span>Nuova Newsletter</span>
+            <span>Scrivi a tutti</span>
           </button>
 
           <button
@@ -416,7 +416,7 @@ export default function ClientiNewsletterDashboardPage() {
             className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-900 hover:bg-black text-white text-xs sm:text-sm font-semibold transition-all shadow-sm cursor-pointer"
           >
             <Plus className="w-4 h-4 text-amber-400" />
-            <span>Aggiungi Contatto</span>
+            <span>Nuovo cliente</span>
           </button>
         </div>
       </div>
@@ -425,14 +425,14 @@ export default function ClientiNewsletterDashboardPage() {
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <div className="bg-white border border-slate-200/80 rounded-2xl p-4 sm:p-5 shadow-xs">
           <div className="flex items-center justify-between text-slate-500 text-xs font-medium">
-            <span>Totale Iscritti</span>
+            <span>Clienti</span>
             <Users className="w-4 h-4 text-slate-400" />
           </div>
           <div className="mt-2 text-2xl sm:text-3xl font-bold text-slate-900">
             {statistiche.totale}
           </div>
           <div className="mt-1 text-[11px] text-slate-400">
-            {statistiche.attivi} attivi nel database
+            {statistiche.attivi} attivi
           </div>
         </div>
 
@@ -445,26 +445,26 @@ export default function ClientiNewsletterDashboardPage() {
             {statistiche.vip}
           </div>
           <div className="mt-1 text-[11px] text-amber-700/80">
-            Accesso prioritario e inviti privati
+            Con accesso riservato
           </div>
         </div>
 
         <div className="bg-white border border-slate-200/80 rounded-2xl p-4 sm:p-5 shadow-xs">
           <div className="flex items-center justify-between text-slate-500 text-xs font-medium">
-            <span>Lead & Preventivi</span>
+            <span>Contatti da seguire</span>
             <Tag className="w-4 h-4 text-blue-500" />
           </div>
           <div className="mt-2 text-2xl sm:text-3xl font-bold text-slate-900">
             {statistiche.lead}
           </div>
           <div className="mt-1 text-[11px] text-slate-400">
-            Contatti in fase di maturazione
+            Hanno chiesto informazioni
           </div>
         </div>
 
         <div className="bg-white border border-slate-200/80 rounded-2xl p-4 sm:p-5 shadow-xs">
           <div className="flex items-center justify-between text-slate-500 text-xs font-medium">
-            <span>Top Sponsorizzazione</span>
+            <span>Canale migliore</span>
             <TrendingUp className="w-4 h-4 text-emerald-500" />
           </div>
           <div className="mt-2 text-base sm:text-lg font-bold text-slate-900 truncate">
@@ -473,24 +473,20 @@ export default function ClientiNewsletterDashboardPage() {
           <div className="mt-1 text-[11px] text-emerald-600 font-medium">
             {statistiche.sponsorBreakdown[0]
               ? `${statistiche.sponsorBreakdown[0].count} lead (${statistiche.sponsorBreakdown[0].percentuale}%)`
-              : "In attesa di traffico"}
+              : "Ancora nessun dato"}
           </div>
         </div>
       </div>
 
       {/* Riquadro Dettaglio Performance Sponsorizzazioni */}
       {statistiche.sponsorBreakdown.length > 0 && (
-        <div className="bg-white border border-slate-200/80 rounded-2xl p-5 shadow-xs space-y-4">
-          <div className="flex items-center justify-between">
-            <h3 className="text-xs sm:text-sm font-bold text-slate-900 uppercase tracking-wider flex items-center gap-2">
-              <TrendingUp className="w-4 h-4 text-amber-500" />
-              <span>Rendimento Sponsorizzazioni & Canali di Provenienza</span>
-            </h3>
-            <span className="text-[11px] text-slate-400">
-              Clicca su uno sponsor per filtrare i clienti
-            </span>
-          </div>
-
+        <details className="group bg-white border border-slate-200/80 rounded-2xl shadow-xs">
+          <summary className="list-none cursor-pointer min-h-[44px] px-5 py-3 flex items-center justify-between gap-2 text-sm font-bold text-slate-900">
+            <span className="flex items-center gap-2"><TrendingUp className="w-4 h-4 text-amber-500" />Da dove arrivano i clienti</span>
+            <span className="text-xs font-medium text-slate-400 group-open:hidden">Mostra</span>
+            <span className="text-xs font-medium text-slate-400 hidden group-open:inline">Nascondi</span>
+          </summary>
+          <div className="px-5 pb-5 space-y-4">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
             {statistiche.sponsorBreakdown.map((sb) => {
               const isSelected = selectedSponsor === sb.sponsor;
@@ -537,7 +533,8 @@ export default function ClientiNewsletterDashboardPage() {
               );
             })}
           </div>
-        </div>
+          </div>
+        </details>
       )}
 
       {/* Tab Switcher: Clienti vs Campagne */}
@@ -551,7 +548,7 @@ export default function ClientiNewsletterDashboardPage() {
           }`}
         >
           <Users className="w-4 h-4" />
-          <span>Elenco Iscritti & Sponsor ({clienti.length})</span>
+          <span>Clienti ({clienti.length})</span>
         </button>
 
         <button
@@ -563,7 +560,7 @@ export default function ClientiNewsletterDashboardPage() {
           }`}
         >
           <Mail className="w-4 h-4" />
-          <span>Storico Newsletter & Broadcast ({campagne.length})</span>
+          <span>Newsletter inviate ({campagne.length})</span>
         </button>
       </div>
 
@@ -576,7 +573,7 @@ export default function ClientiNewsletterDashboardPage() {
               <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
-                placeholder="Cerca per nome, email, telefono, sponsor o campagna..."
+                placeholder="Cerca per nome, email o telefono"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 className="w-full pl-10 pr-4 py-2 text-xs sm:text-sm border border-slate-200 rounded-xl focus:outline-hidden focus:border-slate-400 bg-slate-50/50"
@@ -589,7 +586,7 @@ export default function ClientiNewsletterDashboardPage() {
                 onChange={(e) => setSelectedSponsor(e.target.value)}
                 className="text-xs sm:text-sm border border-slate-200 rounded-xl px-3 py-2 bg-slate-50/50 text-slate-700 font-medium focus:outline-hidden cursor-pointer"
               >
-                <option value="TUTTI">Tutti gli Sponsor</option>
+                <option value="TUTTI">Ogni provenienza</option>
                 {statistiche.sponsorBreakdown.map((sb) => (
                   <option key={sb.sponsor} value={sb.sponsor}>
                     {sb.sponsor} ({sb.count})
@@ -602,7 +599,7 @@ export default function ClientiNewsletterDashboardPage() {
                 onChange={(e) => setSelectedStato(e.target.value)}
                 className="text-xs sm:text-sm border border-slate-200 rounded-xl px-3 py-2 bg-slate-50/50 text-slate-700 font-medium focus:outline-hidden cursor-pointer"
               >
-                <option value="TUTTI">Tutti gli Stati</option>
+                <option value="TUTTI">Tutti</option>
                 <option value="VIP">Solo VIP</option>
                 <option value="ATTIVO">Solo Attivi</option>
                 <option value="LEAD">Solo Lead</option>
@@ -612,7 +609,7 @@ export default function ClientiNewsletterDashboardPage() {
           </div>
 
           {/* Elenco a schede (telefono e tablet) */}
-          <div className="lg:hidden space-y-3">
+          <div className="xl:hidden space-y-3">
             {clienti.length === 0 ? (
               <div className="bg-white border border-slate-200 rounded-2xl p-6 text-center text-sm text-slate-400">
                 Nessun contatto trovato con i filtri correnti.
@@ -678,24 +675,21 @@ export default function ClientiNewsletterDashboardPage() {
           </div>
 
           {/* Tabella Clienti */}
-          <div className="bg-white border border-slate-200 rounded-2xl overflow-hidden hidden lg:block shadow-xs">
+          <div className="bg-white border border-slate-200 rounded-2xl overflow-hidden hidden xl:block shadow-xs">
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs sm:text-sm">
                 <thead className="bg-slate-50/80 border-b border-slate-200 text-slate-500 font-semibold text-[11px]">
                   <tr>
                     <th className="px-4 py-4 font-semibold">Cliente</th>
                     <th className="px-4 py-4 font-semibold">Contatti</th>
-                    <th className="px-4 py-4 font-semibold">Sponsor / Provenienza</th>
-                    <th className="px-4 py-4 font-semibold">Stato</th>
-                    <th className="px-4 py-4 font-semibold">Punti Fedeltà</th>
-                    <th className="px-4 py-4 font-semibold">Data Iscrizione</th>
+                    <th className="px-4 py-4 font-semibold">Stato e punti</th>
                     <th className="px-4 py-4 font-semibold text-right">Azioni</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
                   {clienti.length === 0 ? (
                     <tr>
-                      <td colSpan={7} className="text-center py-12 text-slate-400">
+                      <td colSpan={4} className="text-center py-12 text-slate-400">
                         Nessun contatto trovato con i filtri correnti.
                       </td>
                     </tr>
@@ -706,11 +700,9 @@ export default function ClientiNewsletterDashboardPage() {
                           <div className="font-semibold text-slate-900">
                             {c.nome || "Ospite Vetrina"}
                           </div>
-                          {c.note && (
-                            <div className="text-xs text-slate-400 truncate max-w-xs">
-                              {c.note}
-                            </div>
-                          )}
+                          <div className="text-xs text-slate-400 truncate max-w-xs">
+                            {c.note || `Provenienza: ${c.sponsor || "Diretto"}`}
+                          </div>
                         </td>
 
                         <td className="px-4 py-5 align-middle text-slate-600">
@@ -741,36 +733,12 @@ export default function ClientiNewsletterDashboardPage() {
                         </td>
 
                         <td className="px-4 py-5 align-middle">
-                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-800 border border-slate-200">
-                            <Tag className="w-3 h-3 text-amber-600" />
-                            {c.sponsor || "Diretto"}
-                          </span>
-                          {c.campagna && (
-                            <div className="text-xs text-slate-400 mt-0.5">
-                              {c.campagna}
-                              {c.codiceReferral && (
-                                <span className="ml-1 font-mono text-slate-500">
-                                  ({c.codiceReferral})
-                                </span>
-                              )}
-                            </div>
-                          )}
-                        </td>
-
-                        <td className="px-4 py-5 align-middle">{getStatoBadge(c.stato)}</td>
-
-                        <td className="px-4 py-5 align-middle">
-                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-50 text-amber-800 border border-amber-200">
+                          <div className="flex flex-col items-start gap-1">
+                            {getStatoBadge(c.stato)}
+                            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-50 text-amber-800 border border-amber-200">
                             {c.loyaltyPoints ?? 0} pt
                           </span>
-                        </td>
-
-                        <td className="px-4 py-5 align-middle text-xs text-slate-500 font-mono">
-                          {new Date(c.createdAt).toLocaleDateString("it-IT", {
-                            day: "2-digit",
-                            month: "short",
-                            year: "numeric",
-                          })}
+                          </div>
                         </td>
 
                         <td className="px-4 py-5 align-middle text-right">
